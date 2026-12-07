@@ -1,53 +1,54 @@
-# TT Customer OTP (2FA) Guard v1.0.0 — PrestaShop 1.7 / 8.x / 9.x Müşteri OTP Doğrulama Modülü
+<p align="right"><strong>Language / Dil:</strong> <strong>🇬🇧 English</strong> · <a href="README.tr.md">🇹🇷 Türkçe</a></p>
 
-![PrestaShop Müşteri OTP (2FA) Doğrulama Modülü Kapak](docs/images/cover-customer-otp.jpg)
+# TT Customer OTP (2FA) Guard v1.0.0 — PrestaShop 1.7 / 8.x / 9.x Customer 2FA Verification Module
 
-PrestaShop **1.7, 8.x ve 9.x** mağazalarında müşteri hesaplarını **2FA OTP (E-posta ile 6 Haneli Kod ve Google Authenticator / Authy TOTP)** ile koruyan, sıfır dış bağımlılıklı, üretimde test edilmiş açık kaynaklı PrestaShop modülü.
+![PrestaShop Customer OTP (2FA) Verification Module Cover](docs/images/cover-customer-otp.jpg)
 
-- **Geliştirici:** [Tayfun Taşkın](https://tayfuntaskin.com.tr)
-- **Resmi Proje & İndirme Sayfası:** [tayfuntaskin.com.tr/yazilim/prestashop-musteri-otp-2fa-dogrulama](https://tayfuntaskin.com.tr/yazilim/prestashop-musteri-otp-2fa-dogrulama)
-- **Resimli Kurulum & Kullanım Rehberi:** [tayfuntaskin.com.tr/blog/prestashop-musteri-otp-2fa-dogrulama-modulu-ucretsiz-indir](https://tayfuntaskin.com.tr/blog/prestashop-musteri-otp-2fa-dogrulama-modulu-ucretsiz-indir)
-- **Uyumluluk:** PrestaShop `1.7.0.0` – `9.x`, PHP `7.2` – `8.4`
-- **Lisans:** Ücretsiz Açık Kaynak (**Tayfun Taşkın imzası silinmemek şartı ile**)
+A zero-dependency open-source **Customer Two-Factor Authentication (2FA OTP)** module for **PrestaShop 1.7, 8.x, and 9.x** supporting both **Email 6-Digit OTP** and **Google Authenticator / Authy (RFC 6238 TOTP)**. Customers can opt in from their My Account page, while store administrators can switch the global policy between **Off**, **Optional**, and **Force All** in one click.
 
----
-
-## Temel Özellikler
-
-- **Yönetim Panelinden 3 Esnek Politika Modu:**
-  1. **Pasif (Herkese Kapalı):** Müşteri OTP doğrulamasını tek tıkla kapatır.
-  2. **İsteğe Bağlı (`optional`):** Müşteriler *Hesabım → 2FA Güvenlik (OTP)* sayfasından kendi hesapları için diledikleri zaman açıp kapatabilir.
-  3. **Herkese Zorunlu Aktif (`force_all`):** Tüm müşteri girişlerinde OTP zorunlu olur (Authenticator kurmayanlara otomatik 6 haneli E-posta OTP gönderilir).
-- **Çift Doğrulama Yöntemi:** **E-posta OTP** (PrestaShop yerleşik `Mail::Send()` ile HTML/TXT Türkçe & İngilizce şablon) ve **RFC 6238 TOTP** (Google Authenticator, Authy, 1Password + 8 adet tek kullanımlık kurtarma kodu).
-- **Admin Müşteri Sıfırlama & Denetim Logları:** Telefonunu kaybeden müşterinin 2FA ayarını panelden tek tıkla **"OTP Sıfırla"** ile temizleyebilir ve son 25 giriş olayını izleyebilirsiniz.
-- **Symfony & Tema Tam Uyum:** Native `session_start()` kullanmaz (PrestaShop şifreli çerezine HMAC-SHA256 imzalı kayıt), mağaza temanızın `page.tpl` yapısıyla birebir uyumlu görünür.
+- **Developer:** [Tayfun Taşkın](https://tayfuntaskin.com.tr)
+- **Official Project Page:** [tayfuntaskin.com.tr/yazilim/prestashop-musteri-otp-2fa-dogrulama](https://tayfuntaskin.com.tr/yazilim/prestashop-musteri-otp-2fa-dogrulama)
+- **Compatibility:** PrestaShop `1.7.0.0` – `9.x`, PHP `7.2` – `8.4`
+- **License:** Free Open-Source (**Mandatory Attribution: `Tayfun Taşkın` signature must remain intact**)
 
 ---
 
-## Resimli Kurulum Rehberi (Yönetici)
+## Key Features
 
-1. [Releases](https://github.com/tayfun476/prestashop-customer-otp-2fa/releases/latest) sayfasından **`ttcustomerotp.zip`** dosyasını indirin.
-2. PrestaShop Yönetim Paneli → **Modüller → Modül Yöneticisi → Modül Yükle** ekranından ZIP dosyasını yükleyip kurun.
-3. **Yapılandır** ekranında **Müşteri OTP (2FA) Politikası** alanından `Pasif`, `İsteğe Bağlı` veya `Herkese Zorunlu Aktif` modunu seçip kaydedin:
-
-![PrestaShop Yönetim Paneli — TT Customer OTP Kurulum ve Yapılandırma](docs/images/ui-admin-install-config.jpg)
-
----
-
-## Resimli Müşteri Kullanım Rehberi (Ön Yüz)
-
-### Adım 1 — Müşteri "Hesabım → 2FA Güvenlik (OTP)" Ayarları
-Müşteriler kendi hesaplarına giriş yaptıktan sonra **Hesabım** sayfasındaki **2FA Güvenlik (OTP)** kutusundan tek tıkla **E-posta OTP**'yi açabilir veya QR kodu okutarak **Google Authenticator / Authy** eşleştirmesi yapıp 8 adet kurtarma kodu alabilir:
-
-![Müşteri Hesabım — 2FA Güvenlik (OTP) Ayarları Ekranı](docs/images/ui-customer-settings.jpg)
-
-### Adım 2 — Müşteri Girişinde OTP Doğrulama Ekranı
-OTP aktif olan müşteri giriş yaptığında (veya yönetici *Herkese Zorunlu* modunu açtığında) temiz, tema uyumlu doğrulama ekranı açılır; müşteri e-postasına gelen 6 haneli kodu veya Authenticator kodunu girerek hesabına güvenle devam eder:
-
-![Müşteri Girişinde İki Aşamalı OTP Doğrulama Ekranı](docs/images/ui-customer-verify.jpg)
+- **3 Global Admin Policies (`TT_COTP_MODE`):**
+  1. **Off:** Completely disables customer OTP verification store-wide.
+  2. **Optional (`optional`):** Customers can enable or disable 2FA anytime from *My Account → 2FA Security (OTP)*.
+  3. **Force All (`force_all`):** Requires OTP verification for every customer login (customers without Authenticator TOTP automatically receive a 6-digit Email OTP via PrestaShop `Mail::Send()`).
+- **Dual Verification Methods:** **Email OTP** (HTML/TXT templates in Turkish & English, 5-minute expiry) and **Authenticator TOTP** (QR pairing + 8 single-use `password_hash()` recovery codes).
+- **Admin Customer Reset & Audit Logs:** One-click **"Reset OTP"** button for customers who lose their phone, plus the latest 25 authentication events.
+- **Native Theme & Symfony Compatibility:** Uses PrestaShop's encrypted Front Office cookie (zero native `session_start()`) and extends your active theme's `page.tpl`.
 
 ---
 
-## Lisans & Kullanım Şartı
+## Visual Installation Guide (Admin)
 
-Bu modül tüm PrestaShop mağazalarında **tamamen ücretsiz** kullanılabilir. **Tek zorunlu şart:** Modül arayüzünde, müşteri sayfalarında ve kaynak kodlarda yer alan **`Geliştirici: Tayfun Taşkın (tayfuntaskin.com.tr)`** imzasının silinmemesi ve değiştirilmemesidir. Detaylar için [LICENSE](LICENSE) dosyasına bakınız.
+1. Download **`ttcustomerotp.zip`** from the [Latest Release](https://github.com/tayfun476/prestashop-customer-otp-2fa/releases/latest).
+2. Upload and install via **Modules → Module Manager → Upload a module**.
+3. Open **Configure** and choose **Off / Optional / Force All**:
+
+![PrestaShop Back Office — TT Customer OTP Configuration](docs/images/ui-admin-install-config.jpg)
+
+---
+
+## Visual Customer Usage Guide (Front Office)
+
+### Step 1 — Customer "My Account → 2FA Security (OTP)" Settings
+Customers can activate **Email OTP** in one click or scan the QR code to pair **Google Authenticator / Authy** and save 8 recovery codes:
+
+![Customer My Account — 2FA OTP Settings Screen](docs/images/ui-customer-settings.jpg)
+
+### Step 2 — Customer Login OTP Verification Screen
+When signing in, customers enter the 6-digit code sent to their email or generated by their Authenticator app:
+
+![Customer Login — Two-Factor OTP Verification Screen](docs/images/ui-customer-verify.jpg)
+
+---
+
+## License & Mandatory Attribution
+
+Free to use in personal and commercial PrestaShop stores, provided that the developer attribution signature (**`Tayfun Taşkın` / `tayfuntaskin.com.tr`**) in the module UI and source headers remains intact. See [LICENSE](LICENSE).
