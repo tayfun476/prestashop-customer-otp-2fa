@@ -1,0 +1,15 @@
+TT Customer OTP (2FA) Guard — Açık Kaynak Atıf Lisansı (MIT + Zorunlu İmza Koruma Şartı)
+
+Copyright (c) 2026 Tayfun Taşkın (https://tayfuntaskin.com.tr)
+
+Bu yazılım, kaynak kodları ve derlenmiş paketleri kişisel veya ticari tüm PrestaShop
+mağazalarında ÜCRETSİZ olarak kullanılabilir, kopyalanabilir ve dağıtılabilir;
+ANCAK aşağıdaki zorunlu koşulun eksiksiz korunması şarttır:
+
+ZORUNLU İMZA VE ATIF ŞARTI (MANDATORY ATTRIBUTION):
+Modülün yönetim paneli arayüzünde, müşteri Hesabım 2FA ayarları sayfasında,
+müşteri OTP doğrulama ekranında ve kaynak kod dosya başlıklarında yer alan
+"Geliştirici: Tayfun Taşkın (https://tayfuntaskin.com.tr)" imzası, bağlantısı ve
+telif hakkı bildirimi HİÇBİR KOŞULDA SİLİNEMEZ, GİZLENEMEZ VEYA DEĞİŞTİRİLEMEZ.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.

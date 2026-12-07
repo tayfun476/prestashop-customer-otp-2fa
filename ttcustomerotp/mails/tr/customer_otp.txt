@@ -1,0 +1,6 @@
+Merhaba {firstname},
+
+{shop_name} hesabınıza giriş için 6 haneli doğrulama kodunuz: {otp_code}
+Bu kod 5 dakika boyunca geçerlidir.
+
+Bu giriş talebi size ait değilse lütfen hesap parolanızı hemen değiştirin.

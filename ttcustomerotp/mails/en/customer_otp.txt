@@ -1,0 +1,6 @@
+Hello {firstname},
+
+Your 6-digit verification code for {shop_name} is: {otp_code}
+This code is valid for 5 minutes.
+
+If you did not request this sign-in, please change your password immediately.
