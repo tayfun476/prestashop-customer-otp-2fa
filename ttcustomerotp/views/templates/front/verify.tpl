@@ -21,6 +21,11 @@
     {if $tt_info}
       <div class="alert alert-success">{$tt_info|escape:'html':'UTF-8'}</div>
     {/if}
+    {if $tt_remaining_seconds > 0}
+      <div id="tt-cotp-timer" data-rem="{$tt_remaining_seconds|intval}" style="margin-bottom:16px;padding:10px 14px;border-radius:10px;background:#f8fafc;border:1px solid #cbd5e1;text-align:center;font-size:13px;color:#334155">
+        Kodun kalan geçerlilik süresi: <strong id="tt-cotp-clock" style="font-size:15px">--:--</strong>
+      </div>
+    {/if}
 
     <form method="post" action="{$tt_verify_url|escape:'html':'UTF-8'}" autocomplete="off">
       <input type="hidden" name="tt_cotp_csrf" value="{$tt_csrf|escape:'html':'UTF-8'}">
@@ -47,4 +52,28 @@
       <span>Geliştirici: <a href="https://tayfuntaskin.com.tr" target="_blank" rel="noopener">Tayfun Taşkın</a></span>
     </div>
   </div>
+  {literal}
+  <script>
+  (function(){
+    var box=document.getElementById('tt-cotp-timer'),clk=document.getElementById('tt-cotp-clock');
+    if(!box||!clk)return;
+    var s=parseInt(box.getAttribute('data-rem')||'0',10);
+    var fmt=function(n){var m=Math.floor(n/60),r=n%60;return (m<10?'0':'')+m+':'+(r<10?'0':'')+r;};
+    clk.textContent=fmt(s);
+    var iv=setInterval(function(){
+      s--;
+      if(s<=0){
+        clearInterval(iv);
+        box.style.background='#fef2f2';
+        box.style.borderColor='#fca5a5';
+        box.style.color='#991b1b';
+        box.innerHTML='Doğrulama kodunun süresi doldu. Lütfen <strong>E-posta ile Yeni Kod Gönder</strong> butonuna tıklayın.';
+        return;
+      }
+      clk.textContent=fmt(s);
+      if(s<=30){box.style.background='#fff7ed';box.style.borderColor='#fdba74';box.style.color='#9a3412';}
+    },1000);
+  })();
+  </script>
+  {/literal}
 {/block}
