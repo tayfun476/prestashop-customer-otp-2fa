@@ -22,12 +22,13 @@ class TtCustomerOtp extends Module
     public const CFG_MODE         = 'TT_COTP_MODE';          // off | optional | force_all
     public const CFG_DEFAULT_METH = 'TT_COTP_DEFAULT_METH';  // email | totp
     public const CFG_MAX_ATTEMPTS = 'TT_COTP_MAX_ATTEMPTS';
+    public const CFG_OTP_TIMEOUT  = 'TT_COTP_TIMEOUT_SECONDS';
 
     public function __construct()
     {
         $this->name = 'ttcustomerotp';
         $this->tab = 'front_office_features';
-        $this->version = '1.0.0';
+        $this->version = '1.1.0';
         $this->author = 'Tayfun Taşkın';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -55,6 +56,7 @@ class TtCustomerOtp extends Module
         Configuration::updateValue(self::CFG_MODE, 'optional');
         Configuration::updateValue(self::CFG_DEFAULT_METH, 'email');
         Configuration::updateValue(self::CFG_MAX_ATTEMPTS, 5);
+        Configuration::updateValue(self::CFG_OTP_TIMEOUT, 300);
 
         return $this->registerHook('displayCustomerAccount')
             && $this->registerHook('actionAuthentication')
@@ -67,10 +69,29 @@ class TtCustomerOtp extends Module
         Configuration::deleteByName(self::CFG_MODE);
         Configuration::deleteByName(self::CFG_DEFAULT_METH);
         Configuration::deleteByName(self::CFG_MAX_ATTEMPTS);
+        Configuration::deleteByName(self::CFG_OTP_TIMEOUT);
 
         include __DIR__ . '/sql/uninstall.php';
 
         return parent::uninstall();
+    }
+
+    public function getOtpTimeoutSeconds()
+    {
+        $val = (int) Configuration::get(self::CFG_OTP_TIMEOUT);
+        if ($val <= 0) {
+            return 300;
+        }
+        return max(30, min(3600, $val));
+    }
+
+    public function formatTimeoutLabel($seconds)
+    {
+        $seconds = (int) $seconds;
+        if ($seconds % 60 === 0) {
+            return ((int) ($seconds / 60)) . ' dakika';
+        }
+        return $seconds . ' saniye';
     }
 
     /**
@@ -260,9 +281,10 @@ class TtCustomerOtp extends Module
     {
         $customerId = (int) $customer->id;
         $code = TtCustomerTotpHelper::generateEmailOtp();
+        $timeoutSecs = $this->getOtpTimeoutSeconds();
         Db::getInstance()->update('tt_customer_otp', [
             'email_otp_hash' => pSQL(password_hash($code, PASSWORD_DEFAULT)),
-            'email_otp_exp' => (int) (time() + 300),
+            'email_otp_exp' => (int) (time() + $timeoutSecs),
             'updated_at' => date('Y-m-d H:i:s'),
         ], 'id_customer = ' . $customerId);
 
@@ -285,6 +307,7 @@ class TtCustomerOtp extends Module
                 '{firstname}' => (string) $customer->firstname,
                 '{otp_code}' => $code,
                 '{shop_name}' => $shopName,
+                '{timeout_label}' => $this->formatTimeoutLabel($timeoutSecs),
             ],
             (string) $customer->email,
             trim((string) $customer->firstname . ' ' . (string) $customer->lastname),
@@ -371,10 +394,12 @@ class TtCustomerOtp extends Module
             }
             $defMeth = Tools::getValue(self::CFG_DEFAULT_METH) === 'totp' ? 'totp' : 'email';
             $maxAtt = max(3, min(15, (int) Tools::getValue(self::CFG_MAX_ATTEMPTS, 5)));
+            $otpTimeout = max(30, min(3600, (int) Tools::getValue(self::CFG_OTP_TIMEOUT, 300)));
 
             Configuration::updateValue(self::CFG_MODE, $mode);
             Configuration::updateValue(self::CFG_DEFAULT_METH, $defMeth);
             Configuration::updateValue(self::CFG_MAX_ATTEMPTS, $maxAtt);
+            Configuration::updateValue(self::CFG_OTP_TIMEOUT, $otpTimeout);
 
             $output .= $this->displayConfirmation($this->l('Müşteri OTP (2FA) ayarları başarıyla kaydedildi.'));
         }
@@ -414,6 +439,7 @@ class TtCustomerOtp extends Module
             'tt_cotp_mode' => $this->getGlobalMode(),
             'tt_cotp_default_meth' => (string) Configuration::get(self::CFG_DEFAULT_METH) ?: 'email',
             'tt_cotp_max_attempts' => (int) Configuration::get(self::CFG_MAX_ATTEMPTS) ?: 5,
+            'tt_cotp_timeout' => $this->getOtpTimeoutSeconds(),
             'tt_cotp_customers' => $activeCustomers,
             'tt_cotp_logs' => $logs,
             'tt_cotp_action' => AdminController::$currentIndex . '&configure=' . $this->name . '&token=' . Tools::getAdminTokenLite('AdminModules'),
