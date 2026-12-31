@@ -2,7 +2,7 @@
 <module>
     <name>ttcustomerotp</name>
     <displayName><![CDATA[TT Customer OTP (2FA) Doğrulama]]></displayName>
-    <version><![CDATA[1.0.0]]></version>
+    <version><![CDATA[1.1.0]]></version>
     <description><![CDATA[PrestaShop 1.7 / 8.x / 9.x müşteri girişleri için 2FA OTP (E-posta / Authenticator) doğrulama modülü. Müşteri isteğe bağlı açabilir veya admin herkese aktif/pasif yapabilir.]]></description>
     <author><![CDATA[Tayfun Taşkın]]></author>
     <tab><![CDATA[front_office_features]]></tab>
