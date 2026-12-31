@@ -56,7 +56,7 @@ class TtCustomerOtpVerifyModuleFrontController extends ModuleFrontController
                 if ($act === 'resend_email') {
                     if ($mod->sendCustomerEmailOtp($customer)) {
                         $row = $mod->getOrCreateCustomerRow($cid);
-                        $infoMsg = 'Yeni 6 haneli doğrulama kodu e-posta adresinize gönderildi (5 dakika geçerlidir).';
+                        $infoMsg = 'Yeni 6 haneli doğrulama kodu e-posta adresinize gönderildi (' . $mod->formatTimeoutLabel($mod->getOtpTimeoutSeconds()) . ' geçerlidir).';
                     } else {
                         $errorMsg = 'E-posta gönderilemedi. Lütfen biraz sonra tekrar deneyin.';
                     }
@@ -88,12 +88,20 @@ class TtCustomerOtpVerifyModuleFrontController extends ModuleFrontController
                                 'updated_at' => date('Y-m-d H:i:s'),
                             ], 'id_customer = ' . $cid);
                             $mod->logEvent($cid, (string) $customer->email, 'otp_fail', 'Failed attempt #' . $att);
-                            $errorMsg = 'Doğrulama kodu geçersiz veya süresi dolmuş.';
+                            if (!empty($row['email_otp_hash']) && !empty($row['email_otp_exp']) && time() > (int) $row['email_otp_exp']) {
+                                $errorMsg = 'Doğrulama kodunun süresi doldu. Lütfen yeni kod gönderin.';
+                            } else {
+                                $errorMsg = 'Doğrulama kodu geçersiz veya süresi dolmuş.';
+                            }
                         }
                     }
                 }
             }
         }
+
+        $remainingSeconds = (!empty($row['email_otp_exp']) && (int) $row['email_otp_exp'] > time())
+            ? ((int) $row['email_otp_exp'] - time())
+            : 0;
 
         $this->context->smarty->assign([
             'tt_method' => $effectiveMethod,
@@ -102,6 +110,8 @@ class TtCustomerOtpVerifyModuleFrontController extends ModuleFrontController
             'tt_back' => $back,
             'tt_error' => $errorMsg,
             'tt_info' => $infoMsg,
+            'tt_remaining_seconds' => $remainingSeconds,
+            'tt_timeout_label' => $mod->formatTimeoutLabel($mod->getOtpTimeoutSeconds()),
             'tt_verify_url' => $this->context->link->getModuleLink($this->module->name, 'verify', [], true),
             'tt_logout_url' => $this->context->link->getPageLink('index', true, null, 'mylogout'),
         ]);
